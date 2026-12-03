@@ -11,6 +11,10 @@ class ClientJSONDecodeError(ClientError):
 class ClientConnectionError(ClientError):
     pass
 
+class ClientTimeoutError(ClientConnectionError):
+    """Raised when the upstream request exceeds the configured timeout."""
+    pass
+
 class PrivateError(ClientError):
     """For Private API"""
 

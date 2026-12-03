@@ -1,5 +1,7 @@
 API_DOMAIN = "https://rj-deskcloud.com/api2/{}"
 
+DEFAULT_TIMEOUT = 30
+
 BASE_HEADERS = {
     'Accept': 'application/json, text/plain, */*',
     'Accept-Language': 'en-US',

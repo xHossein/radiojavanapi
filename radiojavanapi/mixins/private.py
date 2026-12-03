@@ -1,6 +1,6 @@
-from radiojavanapi.constants import API_DOMAIN, BASE_HEADERS
+from radiojavanapi.constants import API_DOMAIN, BASE_HEADERS, DEFAULT_TIMEOUT
 from radiojavanapi.exceptions import (
-                BadCredentials, ClientJSONDecodeError, ClientConnectionError, DuplicatePassword,
+                BadCredentials, ClientJSONDecodeError, ClientConnectionError, ClientTimeoutError, DuplicatePassword,
                 EmailExists, ClientLoginRequired, InvalidEmail, LongString, InvalidName, DuplicateName,
                 UnknownError, UsernameExists, ClientLoginRequired, InvalidMediaId
                 )
@@ -10,9 +10,10 @@ from json.decoder import JSONDecodeError
 from requests_toolbelt.multipart.encoder import MultipartEncoder
 
 class PrivateRequest():
-    def __init__(self) -> None:
+    def __init__(self, timeout=None) -> None:
         self.private = requests.Session()
         self.private.headers = dict(BASE_HEADERS)
+        self.timeout = DEFAULT_TIMEOUT if timeout is None else timeout
         self.authorized = False
         self.email = None
         self.password = None
@@ -28,23 +29,31 @@ class PrivateRequest():
         response = None
         try:
             if data:
-                response = self.private.post(API_DOMAIN.format(endpoint), data=data, params=params)
+                response = self.private.post(API_DOMAIN.format(endpoint), data=data, params=params,
+                                            timeout=self.timeout)
             elif json:
-                response = self.private.post(API_DOMAIN.format(endpoint), json=json, params=params)
+                response = self.private.post(API_DOMAIN.format(endpoint), json=json, params=params,
+                                            timeout=self.timeout)
             elif fields:
                 multipart_data = MultipartEncoder(fields=fields)
                 response = self.private.post(API_DOMAIN.format(endpoint), data=multipart_data,
+                                            timeout=self.timeout,
                                             headers={
                                                     **{'Content-Type': multipart_data.content_type},
                                                     **self.private.headers
                                                     }
                                             )
             else:
-                response = self.private.get(API_DOMAIN.format(endpoint), params=params)
-                
-        except requests.exceptions.RequestException:
-            raise ClientConnectionError()
-        
+                response = self.private.get(API_DOMAIN.format(endpoint), params=params,
+                                            timeout=self.timeout)
+
+        except requests.exceptions.Timeout as e:
+            raise ClientTimeoutError(
+                f"Request to '{endpoint}' exceeded the timeout {self.timeout}.") from e
+
+        except requests.exceptions.RequestException as e:
+            raise ClientConnectionError(str(e)) from e
+
         except Exception as e: # TO DO
             raise UnknownError(e)
         

@@ -3,8 +3,8 @@ from radiojavanapi.mixins.private import PrivateRequest
 from radiojavanapi.constants import BASE_HEADERS
 
 class AuthMixin(PrivateRequest):
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, timeout=None) -> None:
+        super().__init__(timeout=timeout)
         self.cookie = None
 
     def initial(self):

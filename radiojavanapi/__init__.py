@@ -20,10 +20,24 @@ class Client(
             AlbumMixin
             ):
     """
-    Class used to access all features, this is the only class that 
+    Class used to access all features, this is the only class that
     needs to be imported (along with the exceptions)
     """
-        
+
+    def __init__(self, timeout=None) -> None:
+        """
+        Create a Client.
+
+        Arguments
+        ----------
+            timeout [optional]:
+                Timeout in seconds for every request. Either a number
+                (applies to connect and read) or a (connect, read) tuple.
+                Defaults to `radiojavanapi.constants.DEFAULT_TIMEOUT`.
+
+        """
+        super().__init__(timeout=timeout)
+
     def set_proxy(self, proxy:dict) -> None:
         assert isinstance(proxy, dict), f'Proxy must been Dict, but now "{proxy}" ({type(proxy)})'
         self.private.proxies = self.proxy = proxy
