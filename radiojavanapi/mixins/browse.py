@@ -1,3 +1,5 @@
+from radiojavanapi.constants import BROWSE_PAGE_SIZE, DEFAULT_MAX_BROWSE_PAGES
+from radiojavanapi.exceptions import BrowsePaginationError, BrowseResponseError
 from radiojavanapi.mixins.album import AlbumMixin
 from radiojavanapi.mixins.artist import ArtistMixin
 from radiojavanapi.models import (
@@ -5,30 +7,76 @@ from radiojavanapi.models import (
                     )
 from radiojavanapi.extractors import (
             extract_song, extract_podcast,
-            extract_story, extract_video, 
+            extract_story, extract_video,
             )
 
 from typing import Dict, List
 
 class BrowseMixin(ArtistMixin, AlbumMixin):
-    def __browse_req__(self, endpoint, type):
-        extractor = None
-        if type == 'albums':
-            extractor = self.get_album_by_id
+    def __browse_extractor__(self, endpoint, kind):
+        if kind == 'albums':
+            return self.get_album_by_id
         elif endpoint == "mp3s":
-            extractor = extract_song
+            return extract_song
         elif endpoint == "videos":
-            extractor = extract_video
+            return extract_video
         elif endpoint == "podcasts":
-            extractor = extract_podcast
+            return extract_podcast
 
-        page, items, response = 1, [], {""}
-        while bool(response):
-            response = self.private_request(endpoint,
-                        params=f'url={endpoint}&type={type}&page={page}').json()
-            items.extend([extractor(item['id'] if type=='albums' else item) for item in response])
-            page+=1
-        return items
+    def __browse_page__(self, endpoint, kind, page):
+        """Fetch one page and return the extracted items for it."""
+        response = self.private_request(endpoint,
+                    params=f'url={endpoint}&type={kind}&page={page}').json()
+
+        if not isinstance(response, list):
+            raise BrowseResponseError(
+                f"Browse endpoint '{endpoint}' (kind={kind}, page={page}) returned "
+                f"{type(response).__name__}, expected a list.")
+
+        extractor = self.__browse_extractor__(endpoint, kind)
+        return [extractor(item['id'] if kind == 'albums' else item) for item in response]
+
+    def browse_page(self, endpoint, kind, page=1):
+        """
+        Fetch a single browse page without walking the whole listing.
+
+        Arguments
+        ----------
+            endpoint: Browse endpoint ('mp3s', 'videos' or 'podcasts')
+            kind: Listing kind (e.g. 'trending', 'popular', 'latest')
+            page: 1-based page number
+
+        Returns
+        -------
+            dict: {'items': [...], 'page': page, 'has_more': bool}
+        """
+        if page < 1:
+            raise ValueError("page must be 1 or greater")
+
+        items = self.__browse_page__(endpoint, kind, page)
+        return {
+            'items': items,
+            'page': page,
+            'has_more': len(items) >= BROWSE_PAGE_SIZE,
+        }
+
+    def __browse_req__(self, endpoint, kind, max_pages=None):
+        max_pages = DEFAULT_MAX_BROWSE_PAGES if max_pages is None else max_pages
+
+        page, items = 1, []
+        while True:
+            if page > max_pages:
+                raise BrowsePaginationError(
+                    f"Browse listing '{endpoint}' (kind={kind}) exceeded "
+                    f"max_pages={max_pages} without ending.")
+
+            page_items = self.__browse_page__(endpoint, kind, page)
+            items.extend(page_items)
+
+            if len(page_items) < BROWSE_PAGE_SIZE:
+                return items
+
+            page += 1
 
     def get_latest_stories(self) -> List[Story]:
         """Get list of latest stories"""

@@ -2,6 +2,9 @@ API_DOMAIN = "https://rj-deskcloud.com/api2/{}"
 
 DEFAULT_TIMEOUT = 30
 
+BROWSE_PAGE_SIZE = 20
+DEFAULT_MAX_BROWSE_PAGES = 50
+
 BASE_HEADERS = {
     'Accept': 'application/json, text/plain, */*',
     'Accept-Language': 'en-US',

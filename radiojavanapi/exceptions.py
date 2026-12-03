@@ -15,6 +15,18 @@ class ClientTimeoutError(ClientConnectionError):
     """Raised when the upstream request exceeds the configured timeout."""
     pass
 
+class BrowseError(ClientError):
+    """Raised when a browse listing cannot be read safely."""
+    pass
+
+class BrowsePaginationError(BrowseError):
+    """Raised when a browse listing exceeds the allowed page count."""
+    pass
+
+class BrowseResponseError(BrowseError):
+    """Raised when a browse endpoint returns something other than a JSON list."""
+    pass
+
 class PrivateError(ClientError):
     """For Private API"""
 
