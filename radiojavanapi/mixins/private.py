@@ -2,7 +2,8 @@ from radiojavanapi.constants import API_DOMAIN, BASE_HEADERS, DEFAULT_TIMEOUT
 from radiojavanapi.exceptions import (
                 BadCredentials, ClientJSONDecodeError, ClientConnectionError, ClientTimeoutError, DuplicatePassword,
                 EmailExists, ClientLoginRequired, InvalidEmail, LongString, InvalidName, DuplicateName,
-                UnknownError, UsernameExists, ClientLoginRequired, InvalidMediaId
+                UnknownError, UsernameExists, ClientLoginRequired, InvalidMediaId,
+                SessionExpired
                 )
 
 import requests
@@ -91,6 +92,12 @@ class PrivateRequest():
                 raise InvalidMediaId(f"An invalid media is was provided.")
             else:
                 raise UnknownError(response_json)
+
+        # RadioJavan does not send an auth error for a dead session: an
+        # authenticated endpoint answers 200 with an empty body ({}).
+        if need_login and isinstance(response_json, dict) and not response_json:
+            raise SessionExpired(
+                f"Session is no longer valid (empty response from '{endpoint}').")
 
         return response
 

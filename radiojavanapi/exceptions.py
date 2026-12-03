@@ -5,6 +5,10 @@ class ClientError(Exception):
 class ClientLoginRequired(ClientError):
     pass
 
+class SessionExpired(ClientError):
+    """Raised when a stored session is no longer accepted by RadioJavan."""
+    pass
+
 class ClientJSONDecodeError(ClientError):
     pass
 
