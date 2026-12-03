@@ -7,6 +7,11 @@ ClientError | Exception | Base exception for all RadioJavan calls
 ClientJSONDecodeError | ClientError | Raised when the API response is not valid JSON
 ClientConnectionError | ClientError | Raised on network connectivity issues
 ClientLoginRequired | ClientError | Raised when a method requires you to be logged in
+ClientTimeoutError | ClientConnectionError | Raised when a request exceeds the configured timeout
+SessionExpired | ClientError | Raised when a stored session is no longer accepted by RadioJavan
+BrowseError | ClientError | Base exception for browse listing errors
+BrowsePaginationError | BrowseError | Raised when a browse listing exceeds the allowed page count
+BrowseResponseError | BrowseError | Raised when a browse endpoint returns something other than a JSON list
 
 
 ## Private Exceptions

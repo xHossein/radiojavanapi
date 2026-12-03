@@ -69,12 +69,55 @@ clientObj.logout()
 ### Save & Load Session
 You can save your session like this:
 ```python
-clientObj.save_session('./myaccount')
+client.save_session('./myaccount')
 ```
 And load it later, so you don't have to log in every time:
 ```python
-clientObj.load_session('./myaccount')
+client.load_session('./myaccount')
 ```
+
+### In-memory sessions
+`save_session()`/`load_session()` write to and read from a file. In a server or any
+long-running process, use the in-memory variants instead — they touch neither the disk
+nor the network:
+
+```python
+# Produce a plain dict you can store anywhere (database, cache, JSON column).
+data = client.export_session()          # {'cookie': ..., 'email': ...}
+
+# Restore it later. No file I/O and no extra request.
+client.load_session_data(data)
+
+# Optional: confirm RadioJavan still accepts it (makes one request).
+# Returns False and logs the client out if the session is dead.
+if not client.validate_session():
+    client.login("YOUR EMAIL", "YOUR PASSWORD")
+```
+
+Method | Arguments | Return | Description | Login Required
+-------|----------|--------|-------------|--------------
+export_session() |  | `dict` | Returns the session as `{'cookie', 'email'}` | NO
+load_session_data() | `data: dict` | `bool` | Restores a session with no network or disk access | NO
+validate_session() |  | `bool` | Checks the session against RadioJavan; clears it and returns `False` if expired | YES
+save_session() | `path: str` | `bool` | Writes the session to a file | NO
+load_session() | `path: str` | `bool` | Reads a session from a file | NO
+
+!> An expired session raises `SessionExpired` from any login-required method. `validate_session()` is the one call that turns that into a plain `False`.
+
+### Timeouts
+Every request has a timeout. The default is `radiojavanapi.constants.DEFAULT_TIMEOUT` (30
+seconds), and it can be set per client:
+
+```python
+from radiojavanapi import Client
+
+client = Client()                  # 30s for connect and read
+client = Client(timeout=10)        # 10s for both
+client = Client(timeout=(5, 30))   # 5s to connect, 30s to read
+```
+
+A request that exceeds the timeout raises `ClientTimeoutError`, a subclass of
+`ClientConnectionError`.
 
 ## Account
 All account methods require authentication.
@@ -263,6 +306,27 @@ get_popular_podcasts() | `list[`[Podcast](models?id=podcast)`]` | Returns a list
 get_featured_podcasts() | `list[`[Podcast](models?id=podcast)`]` | Returns a list of featured podcasts | NO
 get_talk_podcasts() | `list[`[Podcast](models?id=podcast)`]` | Returns a list of talk podcasts | NO
 get_shows_podcasts() | `list[`[Podcast](models?id=podcast)`]` | Returns a list of show podcasts | NO
+
+### Paginated browsing
+The methods above fetch the whole listing, which means several requests (a popular
+listing is about 10 pages of 20 items). To fetch one page at a time — useful for HTTP
+APIs and lazy UIs — use `browse_page()`:
+
+```python
+page = client.browse_page('podcasts', 'popular', page=1)
+
+page['items']      # 20 Podcast objects
+page['page']       # 1
+page['has_more']   # True while pages keep coming back full
+```
+
+`endpoint` is `'mp3s'`, `'videos'` or `'podcasts'`; `kind` is the second word of the
+matching `get_*()` method (`'trending'`, `'popular'`, `'featured'`, `'latest'`,
+`'talk'`, `'shows'`, `'albums'`).
+
+Method | Arguments | Return | Description | Login Required
+-------|----------|--------|-------------|--------------
+browse_page() | `endpoint: str`<br/>`kind: str`<br/>`page: int = 1` | `dict` | Returns `{'items', 'page', 'has_more'}` for one page | NO
 
 
 ## Others
