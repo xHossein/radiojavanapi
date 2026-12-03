@@ -12,7 +12,7 @@ from requests_toolbelt.multipart.encoder import MultipartEncoder
 class PrivateRequest():
     def __init__(self) -> None:
         self.private = requests.Session()
-        self.private.headers = BASE_HEADERS
+        self.private.headers = dict(BASE_HEADERS)
         self.authorized = False
         self.email = None
         self.password = None

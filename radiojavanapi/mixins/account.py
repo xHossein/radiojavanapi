@@ -122,12 +122,10 @@ class AccountMixin(AuthMixin, UserMixin):
         response_json = response.json()
         if response_json['success']:
             self.password = password
-            self.cookie = {
-                            'Cookie': '_rj_web={}'.format(
+            self.cookie = '_rj_web={}'.format(
                               response.headers['Set-Cookie'].split('_rj_web=')[1].split(';')[0]
                               )
-                          }
-            self.private.headers.update(self.cookie)
+            self.private.headers.update({'Cookie': self.cookie})
             return True
         return False
 

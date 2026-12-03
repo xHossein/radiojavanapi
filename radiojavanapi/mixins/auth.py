@@ -16,7 +16,7 @@ class AuthMixin(PrivateRequest):
             self.logout()
         
         self.private.cookies.clear()
-        self.private.headers.update(BASE_HEADERS)
+        self.private.headers.update(dict(BASE_HEADERS))
         self.cookie = None
         self.authorized = False
         self.email = None
