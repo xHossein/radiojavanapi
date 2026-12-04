@@ -9,6 +9,9 @@ Requires Python >= 3.7
 
 The RadioJavan API was last reverse-engineered and verified on 3 December 2026.
 
+> [!NOTE]
+> Not using Python? [**radiojavanapi-rest**](https://github.com/xHossein/radiojavanapi-rest) serves this library over HTTP, so any language can read RadioJavan data.
+
 ## Features
 * Get full info for a Song, Video, Podcast, Story, Playlist, Artist, Album, or User, as well as your own Account
 * Log in with an email and password

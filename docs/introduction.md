@@ -22,6 +22,14 @@
 * Search, and get trending, popular, and featured media
 * And much more
 
+## REST API
+
+This package is a Python library. If your project is not written in Python,
+[**radiojavanapi-rest**](https://github.com/xHossein/radiojavanapi-rest) runs
+the same functionality behind an HTTP API with an OpenAPI schema, so any
+language can use it.
+
+
 ## Support
 
 - Open a [GitHub issue](https://github.com/xHossein/radiojavanapi/issues) for bug reports, feature requests, or questions

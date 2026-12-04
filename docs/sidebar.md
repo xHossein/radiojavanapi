@@ -4,3 +4,4 @@
 - [**Models**](models)
 - [**Exceptions**](exceptions)
 - [**Changelog**](changelog)
+- [**REST API**](https://github.com/xHossein/radiojavanapi-rest)
